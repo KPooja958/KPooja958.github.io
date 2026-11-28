@@ -3,7 +3,7 @@
 
 const profile = {
   // Your photo in /images. Leave "" for a placeholder.
-  portrait: "images/pfp.jpg",
+  portrait: "images/profile.jpg",
   email: "k7pooja958@gmail.com",
   // Words that rotate in "A ___ in the making."
   roles: ["UI/UX designer", "web developer", "visual storyteller", "problem solver"],
