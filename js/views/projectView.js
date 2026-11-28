@@ -23,7 +23,9 @@ export function renderDrawer(p, position, total, prev, next, prevId, nextId) {
   const body = document.getElementById("dbody");
   body.innerHTML = `<span class="kind ${p.kind}">Design</span>
     <h3 id="dtitle">${esc(p.title)}</h3><div class="meta">${esc(p.meta)}</div>
-    <div class="shot">${placeholder(p.img, "Image for " + p.title)}</div>
+    ${(p.gallery && p.gallery.length)
+      ? `<div class="gal">${p.gallery.map((g, n) => `<a href="${esc(g)}" target="_blank" rel="noopener" class="gi"><img src="${esc(g)}" alt="${esc(p.title)} image ${n + 1}" loading="lazy"></a>`).join("")}</div>`
+      : `<div class="shot">${placeholder(p.img, "Image for " + p.title)}</div>`}
     <p class="hook">${esc(p.hook)}</p>
     <h4>What I did</h4><ul>${p.pts.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     <h4>Tools</h4><div class="tools">${p.tools.map(t => `<span>${esc(t)}</span>`).join("")}</div>

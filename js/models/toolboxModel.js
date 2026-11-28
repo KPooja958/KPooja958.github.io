@@ -1,16 +1,63 @@
 // ===== Toolbox Model =====
-// Groups of tools and skills shown in the "My toolbox" section.
-// ic is the small SVG icon drawn at the top of each card.
+// The hard skills that pop out of the toolbox, and the methods listed underneath.
+// group decides the colour and the filter it belongs to.
+// icon is the name of a drawing in views/toolboxView.js; abbr shows letters instead of a drawing.
+// used says where you used it (shown when someone hovers or taps the tool).
 
-const toolbox = [
- {t:"Design", d:"Bringing ideas to life visually", ic:'<path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 6l3 3" stroke="currentColor" stroke-width="1.8"/>', r:["Figma","Adobe Photoshop","Adobe Illustrator","Canva"]},
- {t:"UX methods", d:"Understanding what people need", ic:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8"/>', r:["User interviews","Personas","Journey maps","Sitemaps","Wireframing","Prototyping","Usability test plans"]},
- {t:"Front-end", d:"What people see and touch", ic:'<rect x="3" y="4" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l-2 2 2 2M15 9l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.8"/>', r:["HTML5","CSS3","JavaScript","Bootstrap","Web Components"]},
- {t:"Back-end & data", d:"The machinery behind the page", ic:'<ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3" fill="none" stroke="currentColor" stroke-width="1.8"/>', r:["Node.js","Express","REST APIs","PostgreSQL","Prisma","MySQL","Power BI"]},
- {t:"Security", d:"Keeping users and data safe", ic:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/>', r:["OWASP Top 10","JWT authentication","bcrypt hashing"]},
- {t:"Workflow", d:"How the work gets built and shared", ic:'<circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 8.5v7M8 7c5 0 8 2 8 3" fill="none" stroke="currentColor" stroke-width="1.8"/>', r:["Git","GitHub","CI/CD","Postman","Ubuntu","AWS","Agile / Scrum","UML"]}
-];;
+const groups = [
+  {id: "design", name: "Design"},
+  {id: "front", name: "Frontend"},
+  {id: "back", name: "Backend & data"},
+  {id: "security", name: "Security"},
+  {id: "tools", name: "Tools & cloud"}
+];
 
-export function getAllToolGroups() {
-  return toolbox;
+const skills = [
+  {name: "Figma", group: "design", icon: "pen", used: "Wireframes and a clickable prototype for an AI learning app"},
+  {name: "Photoshop", group: "design", icon: "image", used: "Digital collage web banners and a portfolio site design"},
+  {name: "Illustrator", group: "design", icon: "vector", used: "App icon and UI for a group project organiser app"},
+  {name: "Canva", group: "design", icon: "palette", used: "Event posters for SEED, like How to Roblox Studio"},
+  {name: "HTML5", group: "front", icon: "tag", used: "Every website I've built, starting with my Zero Waste site"},
+  {name: "CSS3", group: "front", icon: "brush", used: "Layouts, animations and this whole portfolio"},
+  {name: "JavaScript", group: "front", abbr: "JS", used: "Interactive pages, Fetch API and async/await"},
+  {name: "Bootstrap", group: "front", icon: "grid", used: "Restaurant ordering system pages"},
+  {name: "Web Components", group: "front", icon: "puzzle", used: "A reusable component in my retail transaction viewer"},
+  {name: "Node.js", group: "back", icon: "server", used: "Backend for my wellness challenge app"},
+  {name: "Express", group: "back", icon: "route", used: "Routes, controllers and middleware in MVC apps"},
+  {name: "REST APIs", group: "back", icon: "plug", used: "CRUD endpoints for users, challenges and reviews"},
+  {name: "PostgreSQL", group: "back", icon: "db", used: "Restaurant ordering system, managed in pgAdmin"},
+  {name: "MySQL", group: "back", icon: "db", used: "Wellness challenge app database and ERD"},
+  {name: "Prisma", group: "back", icon: "layers", used: "Database Systems module"},
+  {name: "JWT", group: "security", icon: "key", used: "Login sessions and admin only routes"},
+  {name: "bcrypt", group: "security", icon: "lock", used: "Hashing passwords before saving them"},
+  {name: "OWASP Top 10", group: "security", icon: "shield", used: "Secure Coding module: finding and fixing common attacks"},
+  {name: "Git & GitHub", group: "tools", icon: "branch", used: "Version control and teamwork in my CI/CD group project"},
+  {name: "Postman", group: "tools", icon: "send", used: "Testing every API endpoint I build"},
+  {name: "Ubuntu", group: "tools", icon: "terminal", used: "Linux command line in Fundamentals of Computing"},
+  {name: "AWS", group: "tools", icon: "cloud", used: "Cloud basics in Fundamentals of Computing"},
+  {name: "Power BI", group: "tools", icon: "chart", used: "Turning data into dashboards"}
+];
+
+// Ways of working, shown as a row under the toolbox
+const methods = ["User interviews", "Personas", "Journey maps", "Sitemaps", "Wireframing", "Prototyping", "Usability test plans", "Agile / Scrum", "UML"];
+
+export function getAllSkills() {
+  return skills;
+}
+
+export function getSkillGroups() {
+  return groups;
+}
+
+export function getGroupName(id) {
+  const g = groups.find(x => x.id === id);
+  return g ? g.name : "";
+}
+
+export function countSkills(groupId) {
+  return groupId === "all" ? skills.length : skills.filter(s => s.group === groupId).length;
+}
+
+export function getMethods() {
+  return methods;
 }

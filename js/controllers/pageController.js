@@ -1,16 +1,18 @@
 // ===== Page Controller =====
 // Small bits that belong to the whole page: flip cards, scroll reveals, copy email.
 import { getProfile } from "../models/profileModel.js";
+import { renderLoves } from "../views/aboutView.js";
 import { hasScroll, reduceMotion } from "../utils.js";
 
+// "Things I love" cards: tap or click to flip
 export function initFlipCards() {
-  document.querySelectorAll(".flip").forEach(f => f.addEventListener("click", () => f.classList.toggle("on")));
+  renderLoves(getProfile().loves).forEach(f => f.addEventListener("click", () => f.classList.toggle("on")));
 }
 
 // Sections fade and rise into view as you scroll to them
 export function initReveals() {
   if (!hasScroll || reduceMotion) return;
-  gsap.utils.toArray(".sec-head, .about .big, .facts li, .flip, .box").forEach(el => {
+  gsap.utils.toArray(".sec-head, .about .big, .facts li, .flip, .tstage, .methods").forEach(el => {
     el.classList.add("reveal");
     gsap.from(el, {y: 40, opacity: 0, duration: .9, ease: "power3.out", scrollTrigger: {trigger: el, start: "top 90%", once: true}});
   });
