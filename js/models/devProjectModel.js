@@ -23,7 +23,7 @@ const devProjects = [
     file: "studentHub.js",
     module: "Continuous Integration and Continuous Delivery (ST0526)",
     title: "SP Student Hub (group project)",
-    when: "2026 to now",
+    when: "Oct 2026 to now",
     stack: ["Node.js", "Express", "MVC", "Git & GitHub"],
     summary: "A full stack website for Singapore Polytechnic students, built with my team.",
     points: [
