@@ -44,7 +44,7 @@ function customCursor() {
     requestAnimationFrame(loop);
   };
   loop();
-  document.addEventListener("mouseover", e => ring.classList.toggle("big", !!e.target.closest("a,button,.pol")));
+  document.addEventListener("mouseover", e => ring.classList.toggle("big", !!e.target.closest("a,button,.wbimg")));
 }
 
 // Buttons with class "mag" lean towards the mouse

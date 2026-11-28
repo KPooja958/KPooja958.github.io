@@ -14,7 +14,7 @@ const profile = {
     {label: "Reading", img: "images/love_reading.jpg", title: "Fantasy & fiction", note: "currently hooked on Fourth Wing"},
     {label: "Friends", img: "images/love_friends.jpg", title: "My favourite people", note: "always up for a night out together"},
     {label: "Movies", img: "images/love_movies.jpg", title: "Movie nights", note: "comedies like White Chicks never get old"},
-    {label: "Superheroes", img: "images/love_marvel.jpg", title: "A huge Marvel fan", note: "ask me for my Avengers ranking"}
+    {label: "Superheroes", img: "images/love_marvel.jpg", title: "A huge Marvel fan", note: "team iron man always"}
   ]
 };
 

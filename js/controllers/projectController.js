@@ -1,123 +1,123 @@
 // ===== Project Controller =====
-// The design desk (drag, throw, tidy, scatter) and the project side panel.
-import { getAllProjects, getProjectById, countProjects, getNextId, getPrevId } from "../models/projectModel.js";
-import { renderDesk, renderDrawer } from "../views/projectView.js";
+// The whiteboard: Next / Previous send an eraser across the board, then the next project is drawn on.
+import { getProjectById, countProjects, getNextId, getPrevId } from "../models/projectModel.js";
+import { renderBoard, renderDoodles, renderDots, renderProtoModal } from "../views/projectView.js";
 import { G, reduceMotion } from "../utils.js";
 
-const drawer = document.getElementById("drawer"), dim = document.getElementById("dim");
-let currentId = 0, lastFocus = null;
+let current = 0, busy = false, drawTl = null, queued = null;
 
 export function initProjects() {
-  const desk = document.getElementById("desk");
-  const pols = renderDesk(getAllProjects());
-  setUpDesk(desk, pols);
-  setUpDrawer();
-}
+  const board = document.getElementById("board"), wbc = document.getElementById("wbc"), doodle = document.getElementById("doodle");
+  const eraser = document.getElementById("eraser");
+  const dots = renderDots(countProjects());
+  const animate = !!G && !reduceMotion;
 
-/* ---------- desk ---------- */
-const deskOn = () => innerWidth > 760 && G; // on phones the polaroids sit in a simple grid
-const SPOTS = [[.05, .12, -7], [.29, .34, 5], [.53, .08, -3], [.74, .3, 8]];
+  const markDots = () => dots.forEach((d, i) => { d.classList.toggle("on", i === current); d.setAttribute("aria-selected", i === current); });
 
-function setUpDesk(desk, pols) {
-  // Place the polaroids: "start" (messy), "tidy" (in a row) or "scatter" (random)
-  const layout = (mode, animate) => {
-    if (!deskOn()) { pols.forEach(p => G && gsap.set(p, {clearProps: "transform"})); return; }
-    const W = desk.clientWidth, H = desk.clientHeight, pw = pols[0].offsetWidth, ph = pols[0].offsetHeight;
-    pols.forEach((p, i) => {
-      let x, y, r;
-      if (mode === "tidy") {
-        const n = pols.length, gap = (W - pw * n) / (n + 1);
-        x = gap >= 16 ? gap + i * (pw + gap) : 16 + i * ((W - 32 - pw) / (n - 1)); y = (H - ph) / 2; r = i % 2 ? 1.5 : -1.5;
-      } else if (mode === "scatter") {
-        x = Math.random() * (W - pw); y = Math.random() * (H - ph); r = (Math.random() - .5) * 26;
-      } else {
-        const s = SPOTS[i % SPOTS.length];
-        x = Math.min(s[0] * W, W - pw - 10); y = Math.min(s[1] * H, H - ph - 10); r = s[2];
-      }
-      if (animate && !reduceMotion) gsap.to(p, {x, y, rotation: r, duration: .9, ease: "back.out(1.2)", delay: i * .05});
-      else gsap.set(p, {x, y, rotation: r});
+  // Draw a project: marker box, number circle, handwriting, underline and arrow appear one after another
+  async function draw(id) {
+    current = id; markDots();
+    await renderBoard(getProjectById(id), id);
+    const paths = renderDoodles();
+    if (!animate) return;
+    gsap.set([wbc, doodle], {clipPath: "inset(0% 0% 0% 0%)"});
+    paths.forEach(p => { const L = p.getTotalLength(); gsap.set(p, {strokeDasharray: L, strokeDashoffset: L}); });
+    const [box, circle, line, arrow, head] = paths;
+    drawTl = gsap.timeline({onComplete: () => { drawTl = null; }});
+    return drawTl
+      .to(box, {strokeDashoffset: 0, duration: .6, ease: "power1.inOut"})
+      .fromTo(".wbimg img", {clipPath: "inset(0 100% 100% 0)"}, {clipPath: "inset(0 0% 0% 0)", duration: .7, ease: "power2.inOut"}, .2)
+      .to(circle, {strokeDashoffset: 0, duration: .4, ease: "power1.inOut"}, .5)
+      .fromTo(".wbn", {opacity: 0}, {opacity: 1, duration: .2}, .6)
+      .fromTo(".wbt1", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", duration: .55, ease: "none"}, .7)
+      .fromTo(".wbt2", {clipPath: "inset(0 100% 0 0)"}, {clipPath: "inset(0 0% 0 0)", duration: .6, ease: "none"}, 1.15)
+      .to(line, {strokeDashoffset: 0, duration: .35, ease: "power1.out"}, 1.65)
+      .to(arrow, {strokeDashoffset: 0, duration: .45, ease: "power1.inOut"}, 1.8)
+      .to(head, {strokeDashoffset: 0, duration: .2}, 2.2)
+      .fromTo(".tryit", {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: .4, ease: "back.out(2)", immediateRender: false}, 1.8);
+  }
+
+  // Erase the board: the eraser scrubs back and forth from top to bottom, wiping as it goes
+  function erase() {
+    if (!animate) return Promise.resolve();
+    const W = board.clientWidth, H = board.clientHeight, ew = eraser.offsetWidth, eh = eraser.offsetHeight;
+    const rows = 4, frames = [];
+    for (let r = 0; r < rows; r++) {
+      const y = (H - eh) * (r / (rows - 1));
+      frames.push({x: r % 2 ? W - ew * .6 : -ew * .4, y, rotation: r % 2 ? 8 : -8, duration: .001});
+      frames.push({x: r % 2 ? -ew * .4 : W - ew * .6, y: y + eh * .3, rotation: r % 2 ? -6 : 6, duration: .28, ease: "sine.inOut"});
+    }
+    return new Promise(done => {
+      gsap.timeline({onComplete: done})
+        .set(eraser, {opacity: 1, x: -ew, y: 0})
+        .to(eraser, {keyframes: frames})
+        .to([wbc, doodle], {clipPath: "inset(100% 0% 0% 0%)", duration: rows * .28, ease: "none"}, .05)
+        .to("#smudge", {opacity: .9, duration: .3}, .2)
+        .to(eraser, {x: W + 40, y: H * .8, rotation: 20, opacity: 0, duration: .35, ease: "power2.in"})
+        .to("#smudge", {opacity: .5, duration: .8}, "-=.2");
     });
+  }
+
+  // Move to another project. Clicking while the board is still being drawn finishes the drawing
+  // straight away, then moves on (so no click is ever lost).
+  async function go(pick) {
+    if (busy) {
+      queued = pick;
+      if (drawTl) drawTl.progress(1);
+      return;
+    }
+    const id = pick();
+    if (id === current) return;
+    busy = true;
+    await erase();
+    await draw(id);
+    busy = false;
+    if (queued) { const next = queued; queued = null; go(next); }
+  }
+
+  document.getElementById("wbNext").addEventListener("click", () => go(() => getNextId(current)));
+  document.getElementById("wbPrev").addEventListener("click", () => go(() => getPrevId(current)));
+  dots.forEach(d => d.addEventListener("click", () => go(() => +d.dataset.go)));
+
+  // "Try it live": open the Figma prototype in a pop up window on top of the page
+  const modal = renderProtoModal(), frame = modal.querySelector("iframe");
+  const openProto = url => {
+    frame.src = "https://www.figma.com/embed?embed_host=share&url=" + encodeURIComponent(url);
+    modal.hidden = false; document.body.style.overflow = "hidden";
+    modal.querySelector(".protoclose").focus();
   };
+  const closeProto = () => {
+    modal.hidden = true; frame.src = "about:blank"; document.body.style.overflow = "";
+    const btn = document.querySelector(".tryit"); if (btn) btn.focus();
+  };
+  wbc.addEventListener("click", e => { const b = e.target.closest(".tryit"); if (b) openProto(b.dataset.proto); });
+  modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".protoclose")) closeProto(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeProto(); });
 
-  // Pick up, drag and throw each polaroid; a click without dragging opens it
-  let zTop = 10;
-  pols.forEach(p => {
-    let drag = null, history = [];
-    p.addEventListener("pointerdown", e => {
-      if (!deskOn()) return;
-      gsap.killTweensOf(p);
-      drag = {x: e.clientX, y: e.clientY, px: gsap.getProperty(p, "x"), py: gsap.getProperty(p, "y"), moved: false};
-      history = [{x: e.clientX, y: e.clientY, t: performance.now()}];
-      p.setPointerCapture(e.pointerId); p.style.zIndex = ++zTop; p.classList.add("lift");
-      gsap.to(p, {scale: 1.05, rotation: gsap.getProperty(p, "rotation") * .4, duration: .25, ease: "power2.out"});
-    });
-    p.addEventListener("pointermove", e => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > 5) drag.moved = true;
-      gsap.set(p, {x: drag.px + dx, y: drag.py + dy});
-      history.push({x: e.clientX, y: e.clientY, t: performance.now()});
-      if (history.length > 6) history.shift();
-    });
-    const drop = () => {
-      if (!drag) return;
-      const moved = drag.moved; drag = null; p.classList.remove("lift");
-      if (!moved) { gsap.to(p, {scale: 1, duration: .3}); openDrawer(+p.dataset.i); return; }
-      // throw: keep moving in the direction and speed of the last mouse movement
-      const a = history[0], b = history[history.length - 1], dt = Math.max(16, b.t - a.t);
-      const vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
-      const maxX = desk.clientWidth - p.offsetWidth, maxY = desk.clientHeight - p.offsetHeight;
-      gsap.to(p, {
-        x: Math.max(0, Math.min(maxX, gsap.getProperty(p, "x") + vx * 220)),
-        y: Math.max(0, Math.min(maxY, gsap.getProperty(p, "y") + vy * 220)),
-        scale: 1, rotation: gsap.utils.clamp(-14, 14, gsap.getProperty(p, "rotation") + vx * 12), duration: .9, ease: "power3.out"
-      });
-    };
-    p.addEventListener("pointerup", drop);
-    p.addEventListener("pointercancel", drop);
-    p.addEventListener("click", () => { if (!deskOn()) openDrawer(+p.dataset.i); });
-    p.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(+p.dataset.i); } });
-  });
-
-  document.getElementById("tidy").addEventListener("click", () => layout("tidy", true));
-  document.getElementById("scatter").addEventListener("click", () => layout("scatter", true));
-  layout("start", false);
-  addEventListener("resize", () => layout("start", false));
-  if (document.fonts) document.fonts.ready.then(() => layout("start", false));
-}
-
-/* ---------- side panel ---------- */
-function showProject(id) {
-  currentId = id;
-  const prevId = getPrevId(id), nextId = getNextId(id);
-  const body = renderDrawer(getProjectById(id), id + 1, countProjects(), getProjectById(prevId), getProjectById(nextId), prevId, nextId);
-  if (G && !reduceMotion) gsap.from(body.children, {y: 18, opacity: 0, duration: .45, stagger: .04, ease: "power2.out"});
-}
-
-function openDrawer(id) {
-  lastFocus = document.activeElement;
-  showProject(id);
-  drawer.classList.add("on"); dim.classList.add("on");
-  drawer.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-  document.getElementById("dclose").focus();
-}
-
-function closeDrawer() {
-  drawer.classList.remove("on"); dim.classList.remove("on");
-  drawer.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-  if (lastFocus) lastFocus.focus();
-}
-
-function setUpDrawer() {
-  document.getElementById("dbody").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) showProject(+b.dataset.go); });
-  document.getElementById("dclose").addEventListener("click", closeDrawer);
-  dim.addEventListener("click", closeDrawer);
+  // Arrow keys when the board is on screen, and swiping on phones
   addEventListener("keydown", e => {
-    if (!drawer.classList.contains("on")) return;
-    if (e.key === "Escape") closeDrawer();
-    if (e.key === "ArrowRight") showProject(getNextId(currentId));
-    if (e.key === "ArrowLeft") showProject(getPrevId(currentId));
+    if (!modal.hidden) return;
+    const r = board.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (e.key === "ArrowRight") go(() => getNextId(current));
+    if (e.key === "ArrowLeft") go(() => getPrevId(current));
   });
+  let sx = null;
+  board.addEventListener("pointerdown", e => { sx = e.target.closest(".tryit") ? null : e.clientX; });
+  board.addEventListener("pointerup", e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) go(dx < 0 ? () => getNextId(current) : () => getPrevId(current));
+  });
+
+  // Draw the first project when the board scrolls into view (or straight away without animation)
+  if (animate && window.ScrollTrigger) {
+    renderBoard(getProjectById(0), 0).then(() => { renderDoodles(); gsap.set([wbc, doodle], {opacity: 0}); });
+    markDots();
+    ScrollTrigger.create({trigger: board, start: "top 70%", once: true, onEnter: () => { gsap.set([wbc, doodle], {opacity: 1}); busy = true; draw(0).then(() => { busy = false; if (queued) { const q = queued; queued = null; go(q); } }); }});
+  } else draw(0);
+
+  // Redraw the doodles if the window changes size
+  let t;
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (!busy) renderDoodles(); }, 150); });
 }

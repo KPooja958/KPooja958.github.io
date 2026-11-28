@@ -2,7 +2,7 @@
 // Draws the toolbox, the skill icons that pop out, the filter chips and the methods row.
 import { esc } from "../utils.js";
 
-// Simple line drawings for each kind of skill (stroke uses the text colour)
+// Simple line drawings for skills that have no logo (stroke uses the text colour)
 const ICONS = {
   pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/>',
@@ -27,7 +27,12 @@ const ICONS = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'
 };
 
-const icon = s => s.abbr
+// Real logos come from the Devicon library (devicon.dev, MIT licence), loaded from the jsDelivr CDN
+const LOGO_URL = "https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/";
+
+const icon = s => s.logo
+  ? `<img src="${LOGO_URL}${esc(s.logo)}" alt="" width="34" height="34" loading="lazy">`
+  : s.abbr
   ? `<i>${esc(s.abbr)}</i>`
   : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[s.icon] || ICONS.tag}</svg>`;
 

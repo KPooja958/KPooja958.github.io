@@ -19,7 +19,8 @@
  <a class="logo" href="#ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 C12 14 12 10 12 6" stroke="#3a5a40" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 11 C6 11 4 6 5 3 C9 3 12 6 12 11Z" fill="#588157"/><path d="M12 14 C18 14 20 9 19 6 C15 6 12 9 12 14Z" fill="#a3b18a"/></svg><span>Pooja</span></a>
  <ul>
   <li><a href="#about">About</a></li>
-  <li><a href="#work">Work</a></li>
+  <li><a href="#work">Design</a></li>
+  <li><a href="#code">Code</a></li>
   <li><a href="#toolbox">Toolbox</a></li>
   <li><a href="#journey">Journey</a></li>
   <li><a href="#contact">Contact</a></li>
@@ -52,7 +53,7 @@
   </div>
   <div class="frame" id="frame">
    <div class="arch" id="arch">
-    <!-- PORTRAIT: set PORTRAIT in the script near the bottom of this file -->
+    <!-- PORTRAIT: set portrait in js/models/profileModel.js -->
     <div class="ph" id="portrait">Your portrait</div>
    </div>
    <svg class="vine" id="vine" viewBox="0 0 540 570" aria-hidden="true">
@@ -87,18 +88,42 @@
 </div></section>
 
 <section class="band projects" id="work"><div class="wrap">
- <div class="sec-head">
-  <div><h2>Design work</h2><p>Four design projects, from user research and prototypes to digital collages. Pick a photo up and toss it around the desk, or click one to see the full story.</p></div>
-  <div class="deskbar"><button class="btn line mag" type="button" id="tidy">Tidy the desk</button><button class="btn mag" type="button" id="scatter">Scatter</button></div>
+ <div class="sec-head"><div><h2>Design work</h2><p>My Adobe Photoshop projects, drawn up on the whiteboard. Click next to wipe the board clean and draw the next one.</p></div></div>
+ <div class="wb" id="wb" aria-roledescription="whiteboard">
+  <div class="wbframe">
+   <div class="board" id="board">
+    <div class="smudge" id="smudge" aria-hidden="true"></div>
+    <div class="wbc" id="wbc" aria-live="polite"></div>
+    <svg class="doodle" id="doodle" aria-hidden="true"></svg>
+    <div class="eraser" id="eraser" aria-hidden="true"><span></span></div>
+   </div>
+  </div>
+  <div class="tray">
+   <button class="mk" type="button" id="wbPrev" aria-label="Previous project"><i></i>Previous</button>
+   <div class="wbdots" id="wbDots" role="tablist" aria-label="Projects"></div>
+   <button class="mk next" type="button" id="wbNext" aria-label="Next project">Next<i></i></button>
+  </div>
  </div>
- <div class="desk" id="desk"><span class="deskhint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11V5a2 2 0 0 1 4 0v6M13 10V4a2 2 0 0 1 4 0v8M17 9a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2V7a2 2 0 0 1 4 0"/></svg>drag me around!</span></div>
 </div></section>
 
-<div class="dim" id="dim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" aria-hidden="true">
- <div class="dtop"><span class="count" id="dcount"></span><button class="ibtn" id="dclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <div class="dbody" id="dbody"></div>
-</aside>
+<section class="band code" id="code"><div class="wrap">
+ <div class="sec-head"><div><h2>Development work</h2><p>Pick a file to open it. Each project types itself out, then runs in the terminal to show what I built.</p></div></div>
+ <div class="ide" id="ide">
+  <div class="ide-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ide-title">pooja@portfolio: ~/projects</span></div>
+  <div class="ide-body">
+   <aside class="ide-side"><p class="ide-label">Explorer</p><div class="dfiles" id="devFiles" role="tablist" aria-label="Development projects"></div></aside>
+   <div class="ide-main">
+    <div class="ide-tabs"><span class="ide-tab"><span class="jsic" aria-hidden="true">JS</span><span id="devTab"></span></span></div>
+    <div class="dcode" id="devCode" aria-live="polite"></div>
+    <div class="term">
+     <div class="term-bar"><span>Terminal</span><a class="term-btn" id="devRepo" href="#" target="_blank" rel="noopener" hidden>View on GitHub</a><button class="term-btn" type="button" id="devRerun">▶ Run again</button></div>
+     <div class="term-out" id="devTerm" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+  <div class="ide-status"><span>⎇ main</span><span id="devLang"></span></div>
+ </div>
+</div></section>
 
 <section class="band tool" id="toolbox"><div class="wrap">
  <div class="sec-head"><div><h2>My toolbox</h2><p>Every hard skill I've picked up so far is packed inside. Open the box to tip them all out, then hover or tap a tool to see where I've used it.</p></div>
@@ -118,18 +143,23 @@
  </div>
 </div></section>
 
-<section class="band contact" id="contact"><div class="wrap">
- <h2>Let's grow something <em>together.</em></h2>
- <p>I'm open to internships, collaborations and learning opportunities in UI/UX design and web development. My inbox is always open.</p>
- <div class="mail"><a class="addr" href="mailto:k7pooja958@gmail.com">k7pooja958@gmail.com</a><button class="btn mag" type="button" id="copy">Copy email</button><span class="copied" id="copied" aria-live="polite"></span></div>
- <div class="links">
-  <a class="btn line mag" href="https://www.linkedin.com/in/pooja-kesavan-9180a520b" target="_blank" rel="noopener">LinkedIn</a>
-  <a class="btn line mag" href="https://github.com/KPooja958" target="_blank" rel="noopener">GitHub</a>
-  <a class="btn line mag" href="https://www.instagram.com/pooja.designs" target="_blank" rel="noopener">Instagram</a>
+<section class="band contact" id="contact"><div class="wrap cgrid">
+ <div class="ctext">
+  <h2>Let's grow something <em>together.</em></h2>
+  <p>I'm open to internships, collaborations and learning opportunities in UI/UX design and web development. My inbox is always open.</p>
+  <div class="mail"><a class="addr" href="mailto:k7pooja958@gmail.com">k7pooja958@gmail.com</a><button class="btn mag" type="button" id="copy">Copy email</button><span class="copied" id="copied" aria-live="polite"></span></div>
+  <div class="links">
+   <a class="btn line mag" href="https://www.linkedin.com/in/pooja-kesavan-9180a520b" target="_blank" rel="noopener">LinkedIn</a>
+   <a class="btn line mag" href="https://github.com/KPooja958" target="_blank" rel="noopener">GitHub</a>
+  </div>
  </div>
+ <figure class="cpic">
+  <img src="images/contact_photo.jpg" alt="Pooja looking down, in a white top" loading="lazy">
+  <figcaption class="cnote">can't wait to hear from you!</figcaption>
+ </figure>
 </div></section>
 
-<footer><span>© 2026 Pooja Kesavan</span><span>Designed &amp; built by me, with a lot of sage green.</span><a href="#top">Back to top ↑</a></footer>
+<footer><span>© 2026 Pooja Kesavan</span><span>Designed &amp; built by me, with a lot of sage green.</span><span>Logos from <a href="https://devicon.dev" target="_blank" rel="noopener">Devicon</a> (MIT licence). Brand names and logos belong to their owners.</span><a href="#top">Back to top ↑</a></footer>
 
 <!-- libraries (animation) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

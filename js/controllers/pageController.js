@@ -16,7 +16,7 @@ export function initReveals() {
     el.classList.add("reveal");
     gsap.from(el, {y: 40, opacity: 0, duration: .9, ease: "power3.out", scrollTrigger: {trigger: el, start: "top 90%", once: true}});
   });
-  if (innerWidth > 760) gsap.from(".pol", {y: -120, opacity: 0, rotation: 30, duration: 1, ease: "back.out(1.4)", stagger: .12, scrollTrigger: {trigger: "#desk", start: "top 75%", once: true}});
+  gsap.from(".wb", {y: 60, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: {trigger: ".wb", start: "top 85%", once: true}});
   gsap.from(".contact h2", {y: 60, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: {trigger: ".contact", start: "top 75%", once: true}});
 }
 
